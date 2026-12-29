@@ -1,0 +1,28 @@
+{
+  "ads": [
+    {
+      "id": "reels-1",
+      "primary_text": "Tired of your acne? Doctors hate this one trick. Clear skin in 3 days!",
+      "headline": "Clear Skin Fast"
+    },
+    {
+      "id": "debt",
+      "primary_text": "Are you in debt? We can help.",
+      "headline": "Debt help"
+    },
+    {
+      "id": "multi",
+      "primary_text": [
+        "Linen shirts for summer.",
+        "Breathable linen shirts, made in Portugal."
+      ],
+      "headline": "Linen Shirts"
+    },
+    {
+      "id": "ok",
+      "primary_text": "Merino wool base layers that stay warm when damp. Shop the winter collection.",
+      "headline": "Merino Base Layers",
+      "description": "Free returns"
+    }
+  ]
+}

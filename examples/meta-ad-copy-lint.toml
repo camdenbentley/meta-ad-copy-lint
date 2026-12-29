@@ -1,0 +1,12 @@
+# Example config. Save as .meta-ad-copy-lint.toml (or .json) in the folder you run from,
+# or pass it with --config FILE. Command-line options override these values.
+
+placement = "feed"          # default | feed | carousel | reels | stories
+strict = false              # true = warnings also make the exit code 1
+# min_score = 70            # fail if any ad scores below this
+ignore = ["urgency"]        # rules to switch off
+allow = ["Secure checkout"] # never flag matches inside these phrases
+ban = ["game changer"]      # your own phrases to flag as custom-banned
+
+[severity]
+before-after = "info"       # downgrade or upgrade any rule: error | warning | info
