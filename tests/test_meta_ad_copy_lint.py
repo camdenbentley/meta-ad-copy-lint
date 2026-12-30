@@ -18,6 +18,21 @@ from meta_ad_copy_lint.lint import Ad, Options, count_emoji, lint  # noqa: E402
 EXAMPLES = ROOT / "examples"
 
 
+def _has_toml():
+    try:
+        import tomllib  # noqa: F401
+        return True
+    except ModuleNotFoundError:
+        try:
+            import tomli  # noqa: F401
+            return True
+        except ModuleNotFoundError:
+            return False
+
+
+requires_toml = unittest.skipUnless(_has_toml(), "TOML parser is unavailable")
+
+
 def run(*argv, cwd=None):
     out, err = io.StringIO(), io.StringIO()
     old = os.getcwd()
@@ -519,6 +534,7 @@ class CLI(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(data["placement"], "reels")
 
+    @requires_toml
     def test_config_file_toml_and_strict(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "cfg.toml").write_text('strict = true\nseverity = { excess-punctuation = "error" }\n')
@@ -537,6 +553,7 @@ class CLI(unittest.TestCase):
         code, _, err = run("--text", "x", "--config", "/nonexistent/c.json")
         self.assertEqual(code, 2)
 
+    @requires_toml
     def test_pyproject_config(self):
         with tempfile.TemporaryDirectory() as d:
             Path(d, "pyproject.toml").write_text('[project]\nname = "x"\n\n[tool.meta-ad-copy-lint]\nignore = ["missing-headline"]\n')

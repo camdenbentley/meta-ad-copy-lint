@@ -2,7 +2,7 @@
 
 Pre-check Meta (Facebook and Instagram) ad copy **before** you submit it for review.
 
-\`meta-ad-copy-lint\` reads a batch of ads (CSV, JSON, plain text or stdin) and flags wording that commonly gets ads rejected or quietly cut off: personal-attribute phrasing like "Are you struggling with…", health and weight-loss claims, before/after framing, sensational or clickbait hooks, "click here"-style engagement bait, ALL CAPS and "!!!" punctuation, leftover placeholders, and primary text, headlines or descriptions that run past the length Meta shows before "See more". Every ad gets a score out of 100, each finding comes with a fix hint, and the exit code makes it easy to use in CI.
+`meta-ad-copy-lint` reads a batch of ads (CSV, JSON, plain text or stdin) and flags wording that commonly gets ads rejected or quietly cut off: personal-attribute phrasing like "Are you struggling with…", health and weight-loss claims, before/after framing, sensational or clickbait hooks, "click here"-style engagement bait, ALL CAPS and "!!!" punctuation, leftover placeholders, and primary text, headlines or descriptions that run past the length Meta shows before "See more". Every ad gets a score out of 100, each finding comes with a fix hint, and the exit code makes it easy to use in CI.
 
 > **This is a heuristic pre-check, not an official Meta tool, and it is not affiliated with Meta.** It only reads text. It cannot see your images, video, targeting, landing page or account history, all of which Meta's review also looks at. A clean result does not guarantee approval, and a flag is a prompt to review the copy, not a ruling.
 
@@ -21,44 +21,44 @@ Most existing checkers are web forms where you paste one ad at a time, or AI too
 
 | Rule | Default severity | What it looks for |
 |---|---|---|
-| \`empty-ad\` | error | all three text fields are empty |
-| \`placeholder\` | error | \`{{product_name}}\`, \`[insert …]\`, "lorem ipsum", leftover AI chat text like "Sure! Here's an ad" |
-| \`personal-attribute\` | error | "Are you struggling…", "Do you suffer…", "Struggling with…", "Tired of your…", "Is your gut…", "your acne", "Are you over 50?", "Are you in debt?", "Meet other seniors", "Depression getting you down?" |
-| \`personal-attribute-soft\` | warning | softer second-person framing, e.g. "Ready to upgrade your skin to look younger?" |
-| \`health-claim\` | warning (error for cure claims about listed incurable diseases) | cure, miracle, clinically proven, doctor recommended, FDA approved, no side effects, guaranteed results; info for treats/prevents/detox |
-| \`weight-loss-claim\` | warning | "lose 20 lbs", "drop 10 pounds in 2 weeks", appearance attacks like "flabby arms" |
-| \`before-after\` | warning | "before and after", "results in 7 days" |
-| \`profanity\` | error | common profanity |
-| \`sensational\` | warning | "doctors hate", "one weird trick", "you won't believe", "shocking", "the secret" |
-| \`engagement-bait\` | warning | "click here", "share if", "like if", "tag a friend", "comment YES" |
-| \`all-caps\` | warning | two or more words in ALL CAPS (common acronyms like SPF, USA are ignored) |
-| \`excess-punctuation\` | warning | "!!", "?!", "!!!", "...!" runs, or three or more exclamation marks |
-| \`excess-emoji\` | info | four or more emoji in one field |
-| \`primary-too-long\` | warning | primary text longer than the placement shows (125 by default) |
-| \`headline-too-long\` | warning | headline longer than the placement shows (40 by default, 27 for Feed) |
-| \`description-too-long\` | info | description longer than the placement shows (25 by default) |
-| \`hook-after-cutoff\` | info | offer wording ("20% off", "free", "code") that only appears after the cut-off |
-| \`missing-primary-text\`, \`missing-headline\` | info | empty field |
-| \`url-in-primary-text\` | info | a URL eating visible characters |
-| \`urgency\` | info | "hurry", "last chance", "only 3 left" |
-| \`hype-stack\` | info | three or more hype adjectives |
-| \`duplicate-ad\` | warning | identical copy used by another ad in the batch |
-| \`custom-banned\` | warning | phrases you add with \`--ban\` |
-| \`special-characters\` | info | invisible or unusual characters (sometimes used to disguise words) |
+| `empty-ad` | error | all three text fields are empty |
+| `placeholder` | error | `{{product_name}}`, `[insert …]`, "lorem ipsum", leftover AI chat text like "Sure! Here's an ad" |
+| `personal-attribute` | error | "Are you struggling…", "Do you suffer…", "Struggling with…", "Tired of your…", "Is your gut…", "your acne", "Are you over 50?", "Are you in debt?", "Meet other seniors", "Depression getting you down?" |
+| `personal-attribute-soft` | warning | softer second-person framing, e.g. "Ready to upgrade your skin to look younger?" |
+| `health-claim` | warning (error for cure claims about listed incurable diseases) | cure, miracle, clinically proven, doctor recommended, FDA approved, no side effects, guaranteed results; info for treats/prevents/detox |
+| `weight-loss-claim` | warning | "lose 20 lbs", "drop 10 pounds in 2 weeks", appearance attacks like "flabby arms" |
+| `before-after` | warning | "before and after", "results in 7 days" |
+| `profanity` | error | common profanity |
+| `sensational` | warning | "doctors hate", "one weird trick", "you won't believe", "shocking", "the secret" |
+| `engagement-bait` | warning | "click here", "share if", "like if", "tag a friend", "comment YES" |
+| `all-caps` | warning | two or more words in ALL CAPS (common acronyms like SPF, USA are ignored) |
+| `excess-punctuation` | warning | "!!", "?!", "!!!", "...!" runs, or three or more exclamation marks |
+| `excess-emoji` | info | four or more emoji in one field |
+| `primary-too-long` | warning | primary text longer than the placement shows (125 by default) |
+| `headline-too-long` | warning | headline longer than the placement shows (40 by default, 27 for Feed) |
+| `description-too-long` | info | description longer than the placement shows (25 by default) |
+| `hook-after-cutoff` | info | offer wording ("20% off", "free", "code") that only appears after the cut-off |
+| `missing-primary-text`, `missing-headline` | info | empty field |
+| `url-in-primary-text` | info | a URL eating visible characters |
+| `urgency` | info | "hurry", "last chance", "only 3 left" |
+| `hype-stack` | info | three or more hype adjectives |
+| `duplicate-ad` | warning | identical copy used by another ad in the batch |
+| `custom-banned` | warning | phrases you add with `--ban` |
+| `special-characters` | info | invisible or unusual characters (sometimes used to disguise words) |
 
-Run \`meta-ad-copy-lint --list-rules\` for this list in the terminal.
+Run `meta-ad-copy-lint --list-rules` for this list in the terminal.
 
 ### Character lengths
 
-Meta publishes **recommended** lengths, not hard caps: longer text is accepted but "may be truncated". The defaults follow Meta's general guidance of 125 characters of primary text, 40 for the headline and 25 for the description. Pick a placement preset with \`--placement\`:
+Meta publishes **recommended** lengths, not hard caps: longer text is accepted but "may be truncated". The defaults follow Meta's general guidance of 125 characters of primary text, 40 for the headline and 25 for the description. Pick a placement preset with `--placement`:
 
 | Preset | Primary text | Headline | Description |
 |---|---:|---:|---:|
-| \`default\` | 125 | 40 | 25 |
-| \`feed\` (Facebook Feed) | 125 | 27 | 30 |
-| \`carousel\` (Feed carousel card) | 80 | 20 | 18 |
-| \`reels\` (Facebook Reels) | 40 | 55 | 25 |
-| \`stories\` | 125 | 40 | 25 |
+| `default` | 125 | 40 | 25 |
+| `feed` (Facebook Feed) | 125 | 27 | 30 |
+| `carousel` (Feed carousel card) | 80 | 20 | 18 |
+| `reels` (Facebook Reels) | 40 | 55 | 25 |
+| `stories` | 125 | 40 | 25 |
 
 Lengths are counted in Unicode code points; line breaks count. Some emoji sequences (for example family emoji joined with zero-width joiners) count differently in Meta's own counter, so check the Ads Manager preview when you are right at the limit.
 
@@ -66,32 +66,32 @@ Lengths are counted in Unicode code points; line breaks count. Some emoji sequen
 
 Requires Python 3.9 or newer. No third-party dependencies.
 
-\`\`\`bash
+```bash
 pip install git+https://github.com/camdenbentley/meta-ad-copy-lint.git
 # or, from a clone:
 git clone https://github.com/camdenbentley/meta-ad-copy-lint.git
 cd meta-ad-copy-lint
 pip install .
-\`\`\`
+```
 
-You can also run it without installing: \`PYTHONPATH=src python3 -m meta_ad_copy_lint ads.csv\`.
+You can also run it without installing: `PYTHONPATH=src python3 -m meta_ad_copy_lint ads.csv`.
 
 ## Usage
 
-\`\`\`bash
+```bash
 meta-ad-copy-lint ads.csv                  # a spreadsheet of ad variations
 meta-ad-copy-lint ads.json                 # a list of ads
 meta-ad-copy-lint ad.txt                   # plain text or labelled fields
 meta-ad-copy-lint examples/                # every supported file in a folder
 pbpaste | meta-ad-copy-lint -              # from the clipboard / stdin
 meta-ad-copy-lint --text "Are you struggling with toenail fungus?" --headline "Clear nails"
-\`\`\`
+```
 
 ### Sample output
 
-Running it on [\`examples/ads.csv\`](examples/ads.csv) with \`--show-clean\`:
+Running it on [`examples/ads.csv`](examples/ads.csv) with `--show-clean`:
 
-\`\`\`text
+```text
 fungus-hook-a (line 2)  score 11/100  [primary 140/125, headline 34/40, description 11/25]
   error   personal-attribute       primary_text: possible personal attribute: 'Are you struggling'
           > Are you struggling with toenail fungus? Our...
@@ -165,9 +165,9 @@ placeholder (line 7)  score 75/100  [primary 60/125, headline 11/40, description
           fix: fill in or delete the placeholder before publishing
 
 6 ad(s): 3 error(s), 14 warning(s), 3 info; 1 clean; average score 67/100
-\`\`\`
+```
 
-The exit code is 1 because the batch contains errors. For length findings, the excerpt shows the visible part, a \`|\` where the text is likely cut, and what follows.
+The exit code is 1 because the batch contains errors. For length findings, the excerpt shows the visible part, a `|` where the text is likely cut, and what follows.
 
 ### Input formats
 
@@ -175,47 +175,47 @@ The exit code is 1 because the batch contains errors. For length findings, the e
 
 | Field | Recognized column names |
 |---|---|
-| primary text | \`primary_text\`, \`primary text\`, \`body\`, \`text\`, \`message\`, \`ad copy\`, \`copy\`, \`caption\` |
-| headline | \`headline\`, \`title\`, \`ad headline\`, \`link title\` |
-| description | \`description\`, \`link description\`, \`ad description\` |
-| id (optional) | \`id\`, \`ad_id\`, \`ad name\`, \`name\`, \`variant\`, \`label\` |
+| primary text | `primary_text`, `primary text`, `body`, `text`, `message`, `ad copy`, `copy`, `caption` |
+| headline | `headline`, `title`, `ad headline`, `link title` |
+| description | `description`, `link description`, `ad description` |
+| id (optional) | `id`, `ad_id`, `ad name`, `name`, `variant`, `label` |
 
-Comma, semicolon and tab delimiters are detected automatically. Use \`--primary-column\`, \`--headline-column\`, \`--description-column\` and \`--id-column\` for unusual headers.
+Comma, semicolon and tab delimiters are detected automatically. Use `--primary-column`, `--headline-column`, `--description-column` and `--id-column` for unusual headers.
 
-**JSON.** A list of ad objects, an object with an \`ads\` list, or a single ad object. If a field holds a list (Meta lets you enter several text options), the options are joined with newlines and checked together.
+**JSON.** A list of ad objects, an object with an `ads` list, or a single ad object. If a field holds a list (Meta lets you enter several text options), the options are joined with newlines and checked together.
 
 **Plain text.** The whole file is treated as one ad's primary text. If it contains labelled lines, they are split into fields:
 
-\`\`\`text
+```text
 Primary text: Thick, discolored toenails are stubborn. Our antifungal cream is made for nails.
 Headline: Antifungal Nail Cream
 Description: Free shipping $30+
-\`\`\`
+```
 
-Separate several ads in one text file with a line containing only \`---\`.
+Separate several ads in one text file with a line containing only `---`.
 
 ### Output formats
 
-- \`--format text\` (default): human-readable, colored when writing to a terminal.
-- \`--format json\`: full results with scores, lengths, limits and findings, for scripts.
-- \`--format csv\`: one row per finding (clean ads get one row), easy to open in a spreadsheet.
-- \`--format markdown\`: a summary table plus per-ad tables, handy for sharing with a copywriter.
+- `--format text` (default): human-readable, colored when writing to a terminal.
+- `--format json`: full results with scores, lengths, limits and findings, for scripts.
+- `--format csv`: one row per finding (clean ads get one row), easy to open in a spreadsheet.
+- `--format markdown`: a summary table plus per-ad tables, handy for sharing with a copywriter.
 
-Use \`-o report.md\` to write to a file.
+Use `-o report.md` to write to a file.
 
 ### Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | no findings at or above the failure level |
-| 1 | findings at or above the failure level (errors by default), or an ad scored below \`--min-score\` |
+| 1 | findings at or above the failure level (errors by default), or an ad scored below `--min-score` |
 | 2 | usage, input or config error |
 
-\`--strict\` makes warnings fail too. \`--fail-on info\` fails on anything; \`--fail-on never\` always exits 0 so you can collect reports.
+`--strict` makes warnings fail too. `--fail-on info` fails on anything; `--fail-on never` always exits 0 so you can collect reports.
 
 ### Options
 
-\`\`\`text
+```text
 --text TEXT               lint this primary text directly (repeatable)
 --headline TEXT           headline to pair with --text
 --description TEXT        description to pair with --text
@@ -244,13 +244,13 @@ Use \`-o report.md\` to write to a file.
 --list-rules              list all rules
 --list-placements         list placement presets
 --version
-\`\`\`
+```
 
 ### Config file
 
-Put settings you always use in \`.meta-ad-copy-lint.toml\` or \`.meta-ad-copy-lint.json\` in the folder you run from, or in \`[tool.meta-ad-copy-lint]\` in \`pyproject.toml\`. Command-line options win over the config. See [\`examples/meta-ad-copy-lint.toml\`](examples/meta-ad-copy-lint.toml):
+Put settings you always use in `.meta-ad-copy-lint.toml` or `.meta-ad-copy-lint.json` in the folder you run from, or in `[tool.meta-ad-copy-lint]` in `pyproject.toml`. Command-line options win over the config. See [`examples/meta-ad-copy-lint.toml`](examples/meta-ad-copy-lint.toml):
 
-\`\`\`toml
+```toml
 placement = "feed"
 ignore = ["urgency"]
 allow = ["Secure checkout"]
@@ -258,28 +258,28 @@ ban = ["game changer"]
 
 [severity]
 before-after = "info"
-\`\`\`
+```
 
-TOML config needs Python 3.11+ (or the \`tomli\` package); JSON config works on every supported version.
+TOML config needs Python 3.11+ (or the `tomli` package); JSON config works on every supported version.
 
 ### Use in CI
 
 Check a sheet of ad drafts on every pull request:
 
-\`\`\`yaml
+```yaml
 - run: pip install git+https://github.com/camdenbentley/meta-ad-copy-lint.git
 - run: meta-ad-copy-lint ads/drafts.csv --strict --format markdown -o ad-lint-report.md
-\`\`\`
+```
 
 ### Library use
 
-\`\`\`python
+```python
 from meta_ad_copy_lint.inputs import load_path
 from meta_ad_copy_lint.lint import Options, lint
 
-for result in lint(load_path("ads.csv"), Options(placement="reels")):
+for result in lint(load_path("examples/ads.csv"), Options(placement="reels")):
     print(result.ad.id, result.score, [f.rule for f in result.findings])
-\`\`\`
+```
 
 ## Scoring
 
@@ -308,10 +308,10 @@ Some phrase ideas (hype words, risky claims, leftover chatbot text) are adapted 
 
 ## Development
 
-\`\`\`bash
+```bash
 pip install .
 python -m unittest discover -s tests -v
-\`\`\`
+```
 
 ## Contributing
 
