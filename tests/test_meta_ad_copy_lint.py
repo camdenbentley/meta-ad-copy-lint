@@ -390,7 +390,8 @@ class Inputs(unittest.TestCase):
         ads = load_json('{"ads": [{"primaryText": "Hi"}]}')
         self.assertEqual(ads[0].primary_text, "Hi")
         ads = load_json('{"primary_text": ["One", "Two"], "headline": "H"}')
-        self.assertEqual(ads[0].primary_text, "One\nTwo")
+        self.assertEqual(ads[0].primary_text, "One")
+        self.assertEqual([v.text for v in ads[0].variants], ["Two"])
         ads = load_json('["Just text"]')
         self.assertEqual(ads[0].primary_text, "Just text")
 
@@ -419,7 +420,7 @@ class Inputs(unittest.TestCase):
 
     def test_directory(self):
         ads = load_path(str(EXAMPLES))
-        self.assertEqual(len(ads), 11)
+        self.assertEqual(len(ads), 13)
 
     def test_missing_path(self):
         with self.assertRaises(InputError):

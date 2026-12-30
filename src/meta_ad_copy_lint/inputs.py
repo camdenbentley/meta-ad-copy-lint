@@ -4,10 +4,11 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
-from .lint import Ad
+from .lint import Ad, Variant
 
 csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
 
@@ -28,6 +29,33 @@ SUPPORTED_SUFFIXES = TEXT_SUFFIXES | {".csv", ".tsv", ".json"}
 
 class InputError(Exception):
     pass
+
+
+# Meta Ads Manager dynamic creative columns.
+_VARIANT_COLUMN = re.compile(
+    r"additional (body|primary text|title|headline|link description|description) ([0-9]+)|"
+    r"(primary text|headline|link description|description) ([0-9]+)")
+
+
+def _variant_columns(header: list, exclude=()) -> list:
+    found = []
+    for h in header:
+        if not isinstance(h, str) or any(h == e for e in exclude):
+            continue
+        mm = _VARIANT_COLUMN.fullmatch(_norm(h))
+        if not mm:
+            continue
+        kind = mm.group(1) or mm.group(3)
+        index = int(mm.group(2) or mm.group(4))
+        if kind in ("body", "primary text"):
+            name = "primary_text"
+        elif kind in ("title", "headline"):
+            name = "headline"
+        else:
+            name = "description"
+        found.append((index, name, h))
+    order = {"primary_text": 0, "headline": 1, "description": 2}
+    return [(h, name) for _, name, h in sorted(found, key=lambda x: (x[0], order[x[1]]))]
 
 
 def _norm(h: str) -> str:
@@ -79,7 +107,14 @@ def load_csv(text: str, source: str = "<csv>", columns: dict | None = None) -> l
     h_col = pick("headline", HEADLINE_COLUMNS)
     d_col = pick("description", DESCRIPTION_COLUMNS)
     id_col = pick("id", ID_COLUMNS)
-    if not (p_col or h_col or d_col):
+    extra_cols = _variant_columns(header, (p_col, h_col, d_col, id_col))
+    campaign_col = _find(header, ["campaign name", "campaign id"])
+    adset_col = _find(header, ["ad set name", "adset name", "ad set id"])
+    adname_col = _find(header, ["ad name"])
+    adid_col = _find(header, ["ad id"])
+    dynamic_col = _find(header, ["use dynamic creative"])
+    is_meta = bool(campaign_col and adset_col and (adname_col or adid_col))
+    if not (p_col or h_col or d_col or extra_cols):
         raise InputError(
             f"{source}: no ad text columns found (looked for primary_text, headline, description). "
             f"Columns: {', '.join(header)}. Use --primary-column/--headline-column/--description-column."
@@ -91,10 +126,20 @@ def load_csv(text: str, source: str = "<csv>", columns: dict | None = None) -> l
             return (row.get(col) or "").strip() if col else ""
         primary, headline, desc = val(p_col), val(h_col), val(d_col)
         rid = val(id_col)
-        if not (primary or headline or desc or rid):
+        variants = [Variant(h, name, val(h)) for h, name in extra_cols if val(h)]
+        if is_meta:
+            if not columns.get("id") and not rid:
+                rid = val(adid_col) or val(adname_col)
+            # Exports can contain separate campaign and ad set rows.
+            if (not columns.get("id") and not (primary or headline or desc or variants)
+                    and not val(adid_col) and not val(adname_col)
+                    and (val(campaign_col) or val(adset_col))):
+                continue
+        if not (primary or headline or desc or rid or variants):
             continue  # blank line
         ads.append(Ad(id=rid or f"row {n}", primary_text=primary, headline=headline,
-                      description=desc, line=n, source=source))
+                      description=desc, line=n, source=source, variants=variants,
+                      dynamic_creative=val(dynamic_col)))
     return ads
 
 
@@ -113,8 +158,34 @@ def _json_ad(obj, index: int, source: str) -> Ad:
         return str(v).strip() if v is not None else ""
 
     rid = val(ID_COLUMNS)
-    return Ad(id=rid or f"ad {index}", primary_text=val(PRIMARY_COLUMNS), headline=val(HEADLINE_COLUMNS),
-              description=val(DESCRIPTION_COLUMNS), source=source)
+    values = {}
+    variants = []
+    selected = []
+    for name, candidates in (("primary_text", PRIMARY_COLUMNS), ("headline", HEADLINE_COLUMNS),
+                             ("description", DESCRIPTION_COLUMNS)):
+        k = _find(keys, candidates)
+        selected.append(k)
+        v = obj.get(k) if k else None
+        if isinstance(v, list):
+            # Each option is shown separately by Meta, so check each one on its own.
+            options = [(i, str(x).strip()) for i, x in enumerate(v, start=1) if x is not None and str(x).strip()]
+            values[name] = options[0][1] if options else ""
+            for i, text_option in options[1:]:
+                variants.append(Variant(f"{k}[{i}]", name, text_option))
+        else:
+            values[name] = val(candidates)
+    selected.append(_find(keys, ID_COLUMNS))
+    for k, name in _variant_columns(keys, selected):
+        v = obj.get(k)
+        if isinstance(v, list):
+            raise InputError(f"{source}: item {index}: '{k}' must contain a single text value")
+        if v is not None and str(v).strip():
+            variants.append(Variant(k, name, str(v).strip()))
+    dk = _find(keys, ["use dynamic creative"])
+    dynamic = obj.get(dk) if dk else None
+    return Ad(id=rid or f"ad {index}", primary_text=values["primary_text"], headline=values["headline"],
+              description=values["description"], source=source, variants=variants,
+              dynamic_creative="" if dynamic is None else str(dynamic))
 
 
 def load_json(text: str, source: str = "<json>") -> list:
@@ -206,7 +277,7 @@ def _looks_like_csv(text: str) -> bool:
     first = text.lstrip().splitlines()[0] if text.strip() else ""
     cols = [_norm(c) for c in next(csv.reader([first]), [])]
     known = {_norm(c) for c in PRIMARY_COLUMNS + HEADLINE_COLUMNS + DESCRIPTION_COLUMNS}
-    return len(cols) > 1 and any(c in known for c in cols)
+    return len(cols) > 1 and (any(c in known for c in cols) or bool(_variant_columns(cols)))
 
 
 def load_string(text: str, source: str, kind: str | None = None, columns: dict | None = None) -> list:

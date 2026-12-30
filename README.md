@@ -43,6 +43,8 @@ Most existing checkers are web forms where you paste one ad at a time, or AI too
 | `urgency` | info | "hurry", "last chance", "only 3 left" |
 | `hype-stack` | info | three or more hype adjectives |
 | `duplicate-ad` | warning | identical copy used by another ad in the batch |
+| `duplicate-variant` | info | an additional text option repeats another option for the same field |
+| `unused-variant` | warning | additional text options exist, but `Use Dynamic Creative` is No |
 | `custom-banned` | warning | phrases you add with `--ban` |
 | `special-characters` | info | invisible or unusual characters (sometimes used to disguise words) |
 
@@ -180,9 +182,11 @@ The exit code is 1 because the batch contains errors. For length findings, the e
 | description | `description`, `link description`, `ad description` |
 | id (optional) | `id`, `ad_id`, `ad name`, `name`, `variant`, `label` |
 
+**Meta Ads Manager bulk sheets.** Save the export as CSV and pass it in directly (see [`examples/meta-bulk.csv`](examples/meta-bulk.csv)). Besides `Body`, `Title` and `Link Description`, the linter reads `Additional Body 1`–`4`, `Additional Title 1`–`4` and `Additional Link Description 1`–`4` (any number is accepted). Generic numbered columns such as `primary_text_2` and `headline_2` also work. Each option is checked separately, including its length, and findings name the column. Ads use `Ad Name` when a new ad has no `Ad ID`, and campaign-only or ad-set-only rows are skipped.
+
 Comma, semicolon and tab delimiters are detected automatically. Use `--primary-column`, `--headline-column`, `--description-column` and `--id-column` for unusual headers.
 
-**JSON.** A list of ad objects, an object with an `ads` list, or a single ad object. If a field holds a list (Meta lets you enter several text options), the options are joined with newlines and checked together.
+**JSON.** A list of ad objects, an object with an `ads` list, or a single ad object. If a field holds a list (Meta lets you enter several text options), the first option is the main text and each remaining option is checked separately. JSON objects may also use the same additional-option column names as CSV.
 
 **Plain text.** The whole file is treated as one ad's primary text. If it contains labelled lines, they are split into fields:
 

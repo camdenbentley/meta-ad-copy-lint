@@ -47,9 +47,18 @@ RULES = {
     "urgency": ("info", "urgency or scarcity wording"),
     "hype-stack": ("info", "several hype adjectives piled together"),
     "duplicate-ad": ("warning", "same copy as another ad in the batch"),
+    "duplicate-variant": ("info", "additional text option repeats another option for the same field"),
+    "unused-variant": ("warning", "additional text options are present but dynamic creative is disabled"),
     "custom-banned": ("warning", "phrase from your own banned list (--ban)"),
     "special-characters": ("info", "unusual symbols or invisible characters"),
 }
+
+
+@dataclass
+class Variant:
+    label: str
+    field: str
+    text: str
 
 
 @dataclass
@@ -60,6 +69,8 @@ class Ad:
     description: str = ""
     line: int | None = None
     source: str = ""
+    variants: list = field(default_factory=list)
+    dynamic_creative: str = ""
 
     def fields(self):
         for name in FIELDS:
@@ -75,8 +86,10 @@ class Finding:
     excerpt: str = ""
     suggestion: str = ""
 
+    variant: str = ""
+
     def to_dict(self) -> dict:
-        return {
+        d = {
             "rule": self.rule,
             "severity": self.severity,
             "field": self.field,
@@ -84,6 +97,9 @@ class Finding:
             "excerpt": self.excerpt,
             "suggestion": self.suggestion,
         }
+        if self.variant:
+            d["variant"] = self.variant
+        return d
 
 
 @dataclass
@@ -94,6 +110,15 @@ class Result:
     lengths: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
+        d = self._dict()
+        if self.ad.variants:
+            d["variants"] = [
+                {"label": v.label, "field": v.field, "text": v.text, "length": len(v.text)}
+                for v in self.ad.variants
+            ]
+        return d
+
+    def _dict(self) -> dict:
         return {
             "id": self.ad.id,
             "source": self.ad.source,
@@ -376,6 +401,44 @@ def _norm(ad: Ad) -> str:
     return re.sub(r"\W+", " ", text).strip()
 
 
+def _ad_key(ad: Ad) -> str:
+    key = _norm(ad)
+    if ad.variants:
+        parts = [key] + sorted(v.field + ":" + re.sub(r"\W+", " ", v.text.lower()).strip() for v in ad.variants)
+        return "|".join(parts)
+    return key
+
+
+def _variant_findings(ad: Ad, opts: Options) -> list:
+    findings = []
+    normalize = lambda s: re.sub(r"\W+", " ", (s or "").lower()).strip()
+    seen = {f: {normalize(getattr(ad, f))} - {""} for f in FIELDS}
+    for v in ad.variants:
+        single = Ad(id=ad.id)
+        setattr(single, v.field, v.text)
+        found = check_field(v.field, v.text, opts)
+        found += [f for f in check_lengths(single, opts)
+                  if f.field == v.field and f.rule not in ("missing-primary-text", "missing-headline")]
+        key = normalize(v.text)
+        if key and key in seen[v.field] and "duplicate-variant" not in opts.ignore:
+            found.append(Finding("duplicate-variant", opts.severity("duplicate-variant"), v.field,
+                                 "additional option repeats another option for this field", v.text[:100],
+                                 "write a different angle for each option"))
+        if key:
+            seen[v.field].add(key)
+        for f in found:
+            f.variant = v.label
+            f.message = f"[{v.label}] {f.message}"
+        findings.extend(found)
+    if (ad.variants and ad.dynamic_creative.strip().lower() in ("no", "false", "0", "disabled", "off")
+            and "unused-variant" not in opts.ignore):
+        findings.append(Finding(
+            "unused-variant", opts.severity("unused-variant"), ad.variants[0].field,
+            "additional text options are present, but Use Dynamic Creative is disabled", "",
+            "enable dynamic creative or remove the extra options; Meta may ignore them on import"))
+    return findings
+
+
 def lint(ads: list, opts: Options | None = None) -> list:
     opts = opts or Options()
     if "custom-banned" not in RULES and opts.extra_banned:
@@ -384,20 +447,29 @@ def lint(ads: list, opts: Options | None = None) -> list:
     for ad in ads:
         findings: list = []
         if not any((getattr(ad, f) or "").strip() for f in FIELDS):
-            if "empty-ad" not in opts.ignore:
+            if ad.variants:
+                for f in ("primary_text", "headline"):
+                    rule = "missing-primary-text" if f == "primary_text" else "missing-headline"
+                    if rule not in opts.ignore:
+                        findings.append(Finding(rule, opts.severity(rule), f,
+                                                "no main " + f.replace("_", " "), "",
+                                                "fill in the main field as well as the additional options"))
+            elif "empty-ad" not in opts.ignore:
                 findings.append(Finding("empty-ad", opts.severity("empty-ad"), "primary_text",
                                         "ad has no text", "", "add primary text, headline or description"))
         else:
             for name, text in ad.fields():
                 findings.extend(check_field(name, text, opts))
             findings.extend(check_lengths(ad, opts))
+        if ad.variants:
+            findings.extend(_variant_findings(ad, opts))
         lengths = {f: len(getattr(ad, f) or "") for f in FIELDS}
         results.append(Result(ad, findings, 100, lengths))
 
     if "duplicate-ad" not in opts.ignore:
         groups: dict = {}
         for r in results:
-            key = _norm(r.ad)
+            key = _ad_key(r.ad)
             if key:
                 groups.setdefault(key, []).append(r)
         for key, group in groups.items():

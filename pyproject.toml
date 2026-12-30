@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meta-ad-copy-lint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pre-check Meta (Facebook/Instagram) ad copy for likely policy rejections and truncation: personal attributes, health and weight-loss claims, before/after framing, sensational language, engagement bait, caps and punctuation, and character limits."
 readme = "README.md"
 license = { text = "MIT" }
